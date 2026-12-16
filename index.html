@@ -251,6 +251,29 @@ body.started #startGate{display:none}
 .identity-banner{background:var(--foam);border:3px solid var(--teal);border-radius:18px;padding:14px 18px;font-weight:900;font-size:20px;margin-bottom:16px;line-height:1.5}
 .identity-banner .id-hint{display:block;font-weight:700;color:var(--muted);font-size:16px}
 .steps a.identity-chip{background:var(--teal);border-color:var(--teal);color:#fff}
+/* wizard: one step per page */
+.wrap section.step-page{display:none;margin-top:30px}
+.wrap section.step-page.active{display:block}
+.steps a.current{background:var(--teal);border-color:var(--teal);color:#fff}
+.steps a.current b{background:#fff;color:var(--teal-deep)}
+.steps a.done b{background:var(--l)}
+.steps a.locked{opacity:.45;cursor:not-allowed}
+.steps a.locked:hover{border-color:var(--line)}
+.wizard-nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:34px;padding-top:22px;border-top:3px dashed var(--line)}
+.wizard-nav .btn{min-height:60px;font-size:21px}
+.wizard-nav .wz-next{margin-left:auto}
+.wizard-msg{flex:1 1 100%;order:-1;font-weight:900;color:var(--orange);font-size:19px;margin:0}
+.wizard-msg:empty{display:none}
+@media(max-width:640px){
+  .steps{position:static}
+  .steps-in{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px}
+  .steps a{justify-content:center;text-align:center;font-size:13px;padding:6px 3px;gap:4px;line-height:1.25;border-radius:14px}
+  .steps a b{width:22px;height:22px;font-size:13px}
+  .steps a.identity-chip{grid-column:span 2;font-size:14px}
+  .steps a[data-nav-step="teacher"]{grid-column:span 2}
+  .wizard-nav .btn{font-size:19px;padding:12px 18px}
+  .wizard-nav .wz-next{flex:1 1 220px}
+}
 </style>
 </head>
 <body>
@@ -324,19 +347,20 @@ body.started #startGate{display:none}
 <nav class="steps" aria-label="探究六步驟">
   <div class="steps-in">
     <a href="#step5" class="identity-chip" id="identityChip">小偵探報到完成</a>
-    <a href="#step1"><b>1</b>閱讀小偵探 K</a>
-    <a href="#step2"><b>2</b>選擇探險任務 W</a>
-    <a href="#step3"><b>3</b>PlayGo AI 探究</a>
-    <a href="#step4"><b>4</b>整理新發現 L・Q</a>
-    <a href="#step5"><b>5</b>製作知識翻翻卡</a>
-    <a href="#step6"><b>6</b>參觀知識博物館</a>
+    <a href="#step1" data-nav-step="1"><b>1</b>閱讀小偵探 K</a>
+    <a href="#step2" data-nav-step="2"><b>2</b>選擇探險任務 W</a>
+    <a href="#step3" data-nav-step="3"><b>3</b>PlayGo AI 探究</a>
+    <a href="#step4" data-nav-step="4"><b>4</b>整理新發現 L・Q</a>
+    <a href="#step5" data-nav-step="5"><b>5</b>製作知識翻翻卡</a>
+    <a href="#step6" data-nav-step="6"><b>6</b>參觀知識博物館</a>
+    <a href="#teacher" data-nav-step="teacher"><b>師</b>教師區</a>
   </div>
 </nav>
 
 <div class="wrap">
 
 <!-- STEP 1 -->
-<section id="step1">
+<section id="step1" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--k)">K</div>
     <div><h2>第 1 步｜閱讀小偵探：我已經知道什麼？</h2>
     <p>先讀課文，把你已經知道的綠島特色點出來。這是你的 K 欄。</p></div>
@@ -360,7 +384,7 @@ body.started #startGate{display:none}
 </section>
 
 <!-- STEP 2 -->
-<section id="step2">
+<section id="step2" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--w)">W</div>
     <div><h2>第 2 步｜選擇探險任務：我想知道什麼？</h2>
     <p>三條探究路線，選一條，再選一個你最想問的問題。有自己想了解的題目也可以，在下面寫下來。這是你的 W 欄。</p></div>
@@ -417,14 +441,14 @@ body.started #startGate{display:none}
 </section>
 
 <!-- STEP 3 -->
-<section id="step3">
+<section id="step3" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--teal)">3</div>
     <div><h2>第 3 步｜PlayGo AI 探究：把問題問清楚</h2>
     <p>平台幫你把提示詞寫好了，複製貼上到 PlayGo，AI 就會用你聽得懂的話回答。</p></div>
   </div>
   <div class="panel">
-    <p class="big-q" id="promptTitle">先在上面選一個問題，這裡就會出現你的提示詞。</p>
-    <div class="prompt-box" id="promptBox">（還沒有選問題喔！回到第 2 步，點一個你想問的問題，或寫下你自己的題目。）</div>
+    <p class="big-q" id="promptTitle">先在第 2 步選一個問題，這裡就會出現你的提示詞。</p>
+    <div class="prompt-box" id="promptBox">（還沒有選問題喔！按「上一步」回到第 2 步，點一個你想問的問題，或寫下你自己的題目。）</div>
     <div class="btn-row">
       <button type="button" class="btn btn-main" id="copyPrompt">複製提示詞</button>
       <a class="btn btn-teal" href="https://www.junyiacademy.org/playgo" target="_blank" rel="noopener noreferrer">開啟均一 PlayGo ↗</a>
@@ -469,7 +493,7 @@ body.started #startGate{display:none}
 </section>
 
 <!-- STEP 4 -->
-<section id="step4">
+<section id="step4" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--l)">L</div>
     <div><h2>第 4 步｜整理新發現：學到了，還想問</h2>
     <p>L 是我學到的新知識，Q 是我還想知道的新問題。寫之前，先查證！</p></div>
@@ -489,7 +513,7 @@ body.started #startGate{display:none}
 </section>
 
 <!-- STEP 5 -->
-<section id="step5">
+<section id="step5" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--orange)">5</div>
     <div><h2>第 5 步｜製作我的數位知識翻翻卡</h2>
     <p>用下面的漂亮選單一步一步選、一步一步填，翻翻卡會馬上變出來。全部填好，按「送出我的知識卡」就完成了！</p></div>
@@ -684,7 +708,7 @@ body.started #startGate{display:none}
 </section>
 
 <!-- STEP 6 -->
-<section id="step6">
+<section id="step6" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--q)">6</div>
     <div><h2>第 6 步｜參觀綠島知識博物館</h2>
     <p>觀摩同學的翻翻卡：正面是問題，翻面是新知識與證據。下面先放老師的示範卡，全班作品提交後會由老師審核上牆。</p></div>
@@ -711,7 +735,7 @@ body.started #startGate{display:none}
 </section>
 
 <!-- TEACHER -->
-<section id="teacher">
+<section id="teacher" class="step-page">
   <div class="sec-head"><div class="sec-num" style="background:var(--teal-deep)">師</div>
     <div><h2>教師區</h2><p>課前檢核、時間安排與作品儲存說明。</p></div>
   </div>
@@ -721,7 +745,7 @@ body.started #startGate{display:none}
       <ul class="tick">
         <li>平板／電腦開啟本平台與 PlayGo 兩個分頁，投影先試一次。</li>
         <li>學生不用登入任何帳號：平台按「送出」會直接把作品存進後台，學生不會看到表單畫面。後台表單已設定為「知道連結的任何人可回覆」，課前可先送一張測試卡，確認後台有收到。</li>
-        <li>提醒學生：開啟平台最開始先選班級座號、按「開始探險」才進入六步驟；只填班級座號，不寫姓名；個人完成、不共作。班級座號會自動帶入第 5 步，不用再填第二次。</li>
+        <li>提醒學生：開啟平台最開始先選班級座號、按「開始探險」才進入六步驟；只填班級座號，不寫姓名；個人完成、不共作。班級座號會自動帶入第 5 步，不用再填第二次。平台一次只顯示一步：每一步完成後按底部「下一步」往前（第 1 步至少點選一個課文特色、第 2 步選好或寫好問題、第 5 步送出知識卡才能進下一步），也可以按「上一步」或頂部已完成的步驟回頭修改。</li>
         <li>先示範一次：選問題 → 複製提示詞 → 貼到 PlayGo → 追問 → 回平台填卡。</li>
       <li>第 2 步學生有自己想了解的題目也可以：用「為什麼／怎麼／有哪些／如果」等開放式句型寫問題（也可以先選最接近的一條路線；沒選的話平台會依題目自動歸類），按「用我的問題開始探究」後，提示詞與第 5 步翻翻卡會自動帶入；路線仍歸入三條路線之一，方便後台依路線整理。</li>
       </ul>
@@ -788,8 +812,8 @@ body.started #startGate{display:none}
       var n=document.querySelectorAll('#kChips .chip[aria-pressed="true"]').length;
       kMsg.textContent = n===0 ? "點一點你找到的特色，看看你找到幾個。"
         : n<4 ? "你找到了 "+n+" 個特色，繼續找找看！"
-        : n<8 ? "太厲害了，已經找到 "+n+" 個！這些就是你的 K 欄。"
-        : "全部 8 個都找到了，你是閱讀小偵探高手！";
+        : n<9 ? "太厲害了，已經找到 "+n+" 個！這些就是你的 K 欄。"
+        : "全部 9 個都找到了，你是閱讀小偵探高手！";
     });
   });
 
@@ -816,7 +840,7 @@ body.started #startGate{display:none}
       promptTitle.textContent="你的任務（"+route+"）："+q;
       promptBox.textContent=currentPrompt;
       document.dispatchEvent(new CustomEvent("routeChosen",{detail:{route:route,q:q}}));
-      document.getElementById("step3").scrollIntoView({behavior:"smooth", block:"start"});
+      setStepMsg(2, "選好了！按下面的「下一步」，去第 3 步拿你的 PlayGo 提示詞。");
     });
   });
   /* Own question (step 2): student writes their own topic, picks closest route */
@@ -852,14 +876,14 @@ body.started #startGate{display:none}
     if(!/[？?]$/.test(q)) q+="？";
     ownQ.value=q;
     if(!ownRoute) setOwnRoute(inferOwnRoute(q));
-    ownMsg.textContent="問題寫好了！第 3 步的提示詞已經幫你產生，也帶到第 5 步的知識翻翻卡了。";
+    ownMsg.textContent="問題寫好了！提示詞已經幫你產生，也帶到第 5 步的知識翻翻卡了。按下面的「下一步」去第 3 步吧！";
     document.querySelectorAll(".qbtn").forEach(function(x){x.setAttribute("aria-pressed","false");});
     ownPanel.classList.add("chosen");
     currentPrompt=buildPrompt(q);
     promptTitle.textContent="你的任務（"+ownRoute+"・我自己的題目）："+q;
     promptBox.textContent=currentPrompt;
     document.dispatchEvent(new CustomEvent("routeChosen",{detail:{route:ownRoute,q:q}}));
-    document.getElementById("step3").scrollIntoView({behavior:"smooth", block:"start"});
+    setStepMsg(2, "");
   });
   ownQ.addEventListener("keydown", function(e){
     if(e.key==="Enter"){ e.preventDefault(); document.getElementById("ownStart").click(); }
@@ -1072,7 +1096,7 @@ body.started #startGate{display:none}
     }
     el.gateMsg.textContent="";
     document.body.classList.add("started");
-    document.getElementById("step1").scrollIntoView({behavior:"smooth", block:"start"});
+    goToStep(currentStep, true);
   });
   el.routeCards.querySelectorAll(".route-card").forEach(function(c){
     c.addEventListener("click", function(){ selectRoute(c.getAttribute("data-route")); });
@@ -1229,7 +1253,7 @@ body.started #startGate{display:none}
     submitStatus.textContent="";
     document.querySelectorAll(".need").forEach(function(x){x.classList.remove("need");});
     update();
-    document.getElementById("step5").scrollIntoView({behavior:"smooth", block:"start"});
+    goToStep(5, true);
   });
 
   /* Museum demo cards */
@@ -1320,6 +1344,146 @@ body.started #startGate{display:none}
         : "已完成 "+n+"／"+pps.length+" 個任務，繼續尋寶！";
     });
   });
+  /* Wizard: one step per page, finish a step before moving on */
+  var STEP_NAMES={1:"閱讀小偵探 K",2:"選擇探險任務 W",3:"PlayGo AI 探究",4:"整理新發現 L・Q",5:"製作知識翻翻卡",6:"參觀知識博物館"};
+  var currentStep=1, maxReached=1, viewingTeacher=false;
+  var stepMsgs={};
+  function setStepMsg(n,text){ if(stepMsgs[n]) stepMsgs[n].textContent=text||""; }
+  function canLeave(n){
+    if(n===1 && !document.querySelector('#kChips .chip[aria-pressed="true"]')){
+      return "先點選至少一個你在課文裡找到的綠島特色，再進下一步喔！";
+    }
+    if(n===2){
+      if(ownPanel.classList.contains("chosen")){
+        var q=ownQ.value.trim().replace(/[。！!]+$/,"");
+        if(!q || /^(為什麼|怎麼|有哪些|如果)[？?…]*$/.test(q)){
+          return "先把你的問題寫下來喔！想不到題目，點上面現成的問題也可以。";
+        }
+        if(!/[？?]$/.test(q)) q+="？";
+        ownQ.value=q;
+        if(!ownRoute) setOwnRoute(inferOwnRoute(q));
+        currentPrompt=buildPrompt(q);
+        promptTitle.textContent="你的任務（"+ownRoute+"・我自己的題目）："+q;
+        promptBox.textContent=currentPrompt;
+        document.dispatchEvent(new CustomEvent("routeChosen",{detail:{route:ownRoute,q:q}}));
+      }
+      if(!currentPrompt) return "先選一個問題，或寫下你自己的題目，再進下一步喔！";
+    }
+    if(n===5 && !submitted && failBox.classList.contains("hidden")){
+      return "先把知識卡填好、按「送出我的知識卡」，送出成功再去參觀博物館喔！";
+    }
+    return "";
+  }
+  function updateNav(){
+    document.querySelectorAll("[data-nav-step]").forEach(function(a){
+      var v=a.getAttribute("data-nav-step");
+      if(v==="teacher"){ a.classList.toggle("current", viewingTeacher); return; }
+      var n=+v, done=n<maxReached && n!==currentStep;
+      a.classList.toggle("current", !viewingTeacher && n===currentStep);
+      a.classList.toggle("done", done);
+      a.classList.toggle("locked", n>maxReached);
+      if(n>maxReached) a.setAttribute("aria-disabled","true");
+      else a.removeAttribute("aria-disabled");
+      a.querySelector("b").textContent=done?"✓":n;
+    });
+  }
+  function showPage(id){
+    document.querySelectorAll(".step-page").forEach(function(sec){
+      sec.classList.toggle("active", sec.id===id);
+    });
+    updateNav();
+    var nav=document.querySelector(".steps");
+    window.scrollTo({top:nav.offsetTop, behavior:"instant"});
+    var head=document.querySelector("#"+id+" h2");
+    if(head){ head.setAttribute("tabindex","-1"); head.focus({preventScroll:true}); }
+  }
+  function goToStep(n, force){
+    if(!force && n>currentStep){
+      var err=canLeave(currentStep);
+      if(err){ setStepMsg(currentStep, err); return false; }
+    }
+    viewingTeacher=false;
+    currentStep=n;
+    if(n>maxReached) maxReached=n;
+    setStepMsg(n,"");
+    showPage("step"+n);
+    return true;
+  }
+  function goTeacher(){
+    viewingTeacher=true;
+    teacherBackBtn.textContent="← 回到第 "+currentStep+" 步";
+    showPage("teacher");
+  }
+  for(var wn=1;wn<=6;wn++)(function(n){
+    var bar=document.createElement("div");
+    bar.className="wizard-nav";
+    if(n>1){
+      var prev=document.createElement("button");
+      prev.type="button"; prev.className="btn btn-ghost";
+      prev.textContent="← 上一步";
+      prev.addEventListener("click", function(){ goToStep(n-1, true); });
+      bar.appendChild(prev);
+    }
+    var msg=document.createElement("p");
+    msg.className="wizard-msg"; msg.setAttribute("aria-live","polite");
+    stepMsgs[n]=msg;
+    bar.appendChild(msg);
+    if(n<6){
+      var next=document.createElement("button");
+      next.type="button"; next.className="btn btn-main wz-next";
+      next.textContent="下一步：第 "+(n+1)+" 步 "+STEP_NAMES[n+1]+" →";
+      next.addEventListener("click", function(){
+        var err=canLeave(n);
+        if(err){ setStepMsg(n, err); return; }
+        goToStep(n+1, true);
+      });
+      bar.appendChild(next);
+    } else {
+      var fin=document.createElement("span");
+      fin.className="wz-next";
+      fin.style.cssText="font-weight:900;font-size:21px;color:var(--l)";
+      fin.textContent="六步驟完成了，你是綠島知識小達人！";
+      bar.appendChild(fin);
+    }
+    document.getElementById("step"+n).appendChild(bar);
+  })(wn);
+  var teacherBar=document.createElement("div");
+  teacherBar.className="wizard-nav";
+  var teacherBackBtn=document.createElement("button");
+  teacherBackBtn.type="button"; teacherBackBtn.className="btn btn-ghost";
+  teacherBackBtn.textContent="← 回到第 1 步";
+  teacherBackBtn.addEventListener("click", function(){ goToStep(currentStep, true); });
+  teacherBar.appendChild(teacherBackBtn);
+  document.getElementById("teacher").appendChild(teacherBar);
+
+  document.querySelectorAll("[data-nav-step]").forEach(function(a){
+    a.addEventListener("click", function(e){
+      e.preventDefault();
+      var v=a.getAttribute("data-nav-step");
+      if(v==="teacher"){ goTeacher(); return; }
+      var n=+v;
+      if(n>maxReached){
+        if(viewingTeacher) goToStep(currentStep, true);
+        setStepMsg(currentStep, "先完成這一步，才能去第 "+n+" 步喔！一步一步來。");
+        return;
+      }
+      goToStep(n, false);
+    });
+  });
+  el.identityChip.addEventListener("click", function(e){
+    e.preventDefault();
+    document.body.classList.remove("started");
+    el.startBtn.textContent="回到探險";
+    document.getElementById("startGate").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  var museumLink=document.querySelector('#submitOk a[href="#step6"]');
+  if(museumLink) museumLink.addEventListener("click", function(e){
+    e.preventDefault();
+    goToStep(6, true);
+  });
+  document.getElementById("step1").classList.add("active");
+  updateNav();
+
 })();
 </script>
 </body>
