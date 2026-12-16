@@ -471,7 +471,7 @@ body.started #startGate{display:none}
     <ol class="flow">
       <li>先按「複製提示詞」。</li>
       <li>再點「開啟均一 PlayGo」按鈕（會開新分頁），把提示詞貼上、送出。</li>
-      <li>慢慢讀 AI 的回答。看不懂沒關係，用下面的追問魔法卡再問一次。</li>
+      <li>慢慢讀 AI 的回答：先看開頭的「結論」，再看原因。看不懂沒關係，用下面的追問魔法卡再問一次。</li>
       <li>聽懂了、能用自己的話說出來，再切換回這個平台整理。</li>
     </ol>
   </div>
@@ -483,26 +483,11 @@ body.started #startGate{display:none}
     <button type="button" class="mcard" data-copy="可以用「像……一樣」打比方嗎？請舉一個生活中的例子。"><span class="m-title">舉個例子 <span>點我複製</span></span><p>可以用「像……一樣」打比方嗎？</p></button>
     <button type="button" class="mcard" data-copy="為什麼會這樣？請一步一步慢慢說給我聽。"><span class="m-title">為什麼呢 <span>點我複製</span></span><p>為什麼會這樣？請一步一步慢慢說。</p></button>
     <button type="button" class="mcard" data-copy="還有哪些呢？請再多告訴我兩個例子。"><span class="m-title">還有哪些 <span>點我複製</span></span><p>還有哪些呢？請再多告訴我兩個。</p></button>
-    <button type="button" class="mcard" data-copy="請幫我分清楚證據：哪些是「課文有寫」的？請指出課文哪裡寫的（第幾段或哪一句話）。哪些是「課外資料補充」的？請告訴我資料來源的名稱（是誰提供的）。如果課文沒寫或寫得不夠，請你自己再找其他可靠資料（政府機關、博物館、學校或教育單位、百科等）繼續回答，不要停在「課文沒有寫」。如果找不到可靠資料，或你不確定，就老實說「我不確定」，不要自己猜。"><span class="m-title">證據在哪裡 <span>點我複製</span></span><p>分清楚課文證據和課外來源；課文沒寫，請 AI 再找可靠資料。</p>
-    <button type="button" class="mcard" data-copy="請幫我抓重點：用三句話告訴我最重要的發現。"><span class="m-title">幫我抓重點 <span>點我複製</span></span><p>用三句話告訴我最重要的發現。</p></button>
+    <button type="button" class="mcard" data-copy="請分清楚證據：哪些是課文有寫的（指出第幾段或哪一句）？哪些是課外資料補充的（寫出來源名稱）？課文沒寫，請自己找可靠資料繼續回答，不要停下來。不確定就說「我不確定」。"><span class="m-title">證據在哪裡 <span>點我複製</span></span><p>分清楚課文證據和課外來源；課文沒寫，請 AI 再找可靠資料。</p></button>
+    <button type="button" class="mcard" data-copy="請先給我結論：一句話直接回答我的問題，再用 2–3 個重點說明原因，最後一句話總結。"><span class="m-title">先給結論 <span>點我複製</span></span><p>一句話結論，再說原因。</p></button>
   </div>
   <p class="copied" id="magicMsg" aria-live="polite" style="margin-top:10px"></p>
 
-  <div class="panel" style="margin-top:18px">
-    <p class="big-q" style="margin:0">看不懂 AI 的回答？三招追問</p>
-    <div class="help3">
-      <div class="h"><h4>① 問意思</h4><p>「＿＿是什麼意思？它像什麼東西？」</p></div>
-      <div class="h"><h4>② 用譬喻</h4><p>「可以用『像……一樣』打比方嗎？」</p></div>
-      <div class="h"><h4>③ 慢慢說</h4><p>「請說得更簡單一點，一次只說一件事。」</p></div>
-    </div>
-    <ul class="metaphor">
-      <li>珊瑚礁<strong>像海底公寓</strong>，很多小魚住在裡面。</li>
-      <li>海底溫泉<strong>像地下大熱水壺</strong>，熱水從石頭縫冒出來。</li>
-      <li>綠島長高<strong>像蛋糕慢慢膨脹</strong>，只是慢到眼睛看不見。</li>
-      <li>火山岩<strong>像烤硬的餅乾</strong>，又黑又多小洞。</li>
-    </ul>
-    <p style="font-weight:800;margin:8px 0 0">記住：看不懂先別抄，先追問；聽懂、能複述，再寫下來。譬喻是幫助想像，寫進 L 欄要換成正確的說法。</p>
-  </div>
 </section>
 
 <!-- STEP 4 -->
@@ -526,7 +511,7 @@ body.started #startGate{display:none}
       </div>
       <p class="conflict-sentence">可以照著寫：「課文說＿＿，AI 說＿＿，我要再追問：＿＿。」</p>
       <div class="conflict-copy-row">
-        <button type="button" class="conflict-copy-btn" id="conflictCopy" data-copy="課文說＿＿，你查到的資料說＿＿，為什麼不一樣？請找可靠資料再確認一次，用三年級聽得懂的話解釋。">複製追問句型，去 PlayGo 追問</button>
+        <button type="button" class="conflict-copy-btn" id="conflictCopy" data-copy="課文說＿＿，你查到的資料說＿＿，為什麼不一樣？請找可靠資料再確認一次，先用一句話給我結論，再用三年級聽得懂的話解釋差別。">複製追問句型，去 PlayGo 追問</button>
         <span class="copied" id="conflictCopyMsg" aria-live="polite"></span>
       </div>
       <p style="font-weight:800;margin:10px 0 0">追問後如果弄清楚了，就可以把查證狀態改成「已查證」；還是不確定，就誠實留著「待查證」，把追問的問題寫進 Q 欄，探究繼續！</p>
@@ -899,13 +884,13 @@ body.started #startGate{display:none}
   function buildPrompt(q){
     var closed=/是不是|有沒有|好不好|可不可以|能不能|會不會|對不對|嗎[？?]?$/.test(q);
     return "我是國小三年級學生，正在閱讀《拜訪火燒島》。我想探究：「"+q+"」\n"+
-      (closed ? "如果我的問題只能回答「是」或「不是」，請先幫我改成用「為什麼、怎麼、有哪些」問的開放式問題，再回答改好的問題。\n" : "")+
-      "請用三年級聽得懂的短句回答，一次只說一個重點。最好用譬喻法，用「像……一樣」打比方，並舉生活中的例子。遇到專有名詞，先用簡單的話說明它是什麼意思。\n"+
-      "請先看看課文有沒有寫，再這樣回答我，分清楚標示兩部分：\n"+
-      "1.「課文有寫」：課文有寫到的，請指出證據，告訴我是課文哪裡寫的（第幾段或哪一句話）。課文沒有寫到，就簡單說「課文沒有寫到這一點」，但不要停在這裡。\n"+
-      "2.「課外資料補充」：課文沒寫或寫得不夠的地方，請你自己再找其他可靠資料繼續回答，不要停在「課文沒有寫」。請找政府機關、博物館、學校或教育單位、百科等可靠來源，並告訴我資料來源的名稱（是誰提供的）。\n"+
-      "如果找不到可靠資料，或你不確定，就老實說「我不確定」，不要自己猜。\n"+
-      "如果課外資料和課文的說法不完全一樣，請不要直接說課文錯了，也不要只說「沒有證據」就停下來。請用三年級聽得懂的話，解釋為什麼會有差別：例如課文是把事情說得簡單一點（簡化說法），或是像地殼隆起這種變化非常非常慢，慢到一年量不出來，科學家要用很長的時間慢慢測量。最後請提醒我：可以先相信課文的重點，把不一樣的地方標記起來、選「待查證」，然後我可以自己追問你為什麼不一樣，請你再找可靠資料確認一次，用三年級聽得懂的話解釋給我聽。";
+      (closed ? "我的問題如果只能回答「是」或「不是」，請先改成用「為什麼／怎麼」來問，再回答。\n" : "")+
+      "請先給結論，再說明原因：\n"+
+      "結論：（一句話直接回答我的問題）\n"+
+      "原因：（2–3 個重點，每個重點一句短句，可以用「像……一樣」打比方）\n"+
+      "最後用一句話總結，讓我能用自己的話複述。\n"+
+      "請用三年級聽得懂的話。課文有寫的，請指出證據（第幾段或哪一句）；課文沒寫或不夠，請自己找政府、博物館、教育單位等可靠資料補充，並寫出來源名稱。不確定就說「我不確定」，不要猜。\n"+
+      "如果和課文說法不一樣，不要直接說課文錯，請簡單解釋差別（例如課文是簡化說法，或變化太慢、量不出來）。";
   }
   document.querySelectorAll(".qbtn").forEach(function(b){
     b.addEventListener("click", function(){
