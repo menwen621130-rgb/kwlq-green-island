@@ -128,6 +128,9 @@ ol.flow li{margin:6px 0}
 .conflict-steps h4{margin:0 0 4px;font-size:21px;font-weight:900}
 .conflict-steps p{margin:0;font-weight:700}
 .conflict-sentence{margin:14px 0 0;background:var(--card);border:3px dashed var(--orange);border-radius:16px;padding:12px 16px;font-weight:800;font-size:20px;line-height:1.6}
+.conflict-copy-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}
+.conflict-copy-btn{border:0;border-radius:999px;background:var(--orange);color:#fff;font:inherit;font-size:19px;font-weight:900;padding:12px 22px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.conflict-copy-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
 ul.tick{list-style:none;margin:10px 0 0;padding:0;font-weight:700}
 ul.tick li{padding:6px 0 6px 34px;position:relative}
 ul.tick li::before{content:"✓";position:absolute;left:0;top:4px;width:24px;height:24px;border-radius:8px;background:var(--l);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
@@ -510,7 +513,7 @@ body.started #startGate{display:none}
   </div>
   <div class="panel">
     <div class="verify">
-      <div class="vbox ok"><h4>已查證</h4><p>在課文裡找得到，或老師確認過，可以放心寫進 L 欄。</p></div>
+      <div class="vbox ok"><h4>已查證</h4><p>在課文裡找得到，或自己追問後找到可靠資料確認過，可以放心寫進 L 欄。</p></div>
       <div class="vbox wait"><h4>待查證</h4><p>只有 AI 說、課文沒寫，先標記起來，之後再查資料確認。</p></div>
     </div>
     <div class="conflict-card" role="note" aria-label="AI 和課文說的不一樣，怎麼辦">
@@ -519,9 +522,14 @@ body.started #startGate{display:none}
       <div class="conflict-steps">
         <div class="cs"><b>1</b><h4>先別慌</h4><p>課文和 AI 可能一個說重點、一個說細節，不一定是誰說錯了。</p></div>
         <div class="cs"><b>2</b><h4>把不一樣的地方寫下來</h4><p>寫下課文怎麼說、AI 怎麼說，查證狀態選「待查證」。</p></div>
-        <div class="cs"><b>3</b><h4>上課問老師</h4><p>把寫下來的不一樣拿給老師看，一起查證、一起找答案。</p></div>
+        <div class="cs"><b>3</b><h4>自己追問探究</h4><p>不用等別人給答案！複製下面的追問句型，回到 PlayGo，把兩個＿＿換成你寫下來的不一樣，貼上送出，請 AI 找可靠資料再確認一次。</p></div>
       </div>
-      <p class="conflict-sentence">可以照著寫：「課文說＿＿，AI 說＿＿，我還不確定，想問老師。」</p>
+      <p class="conflict-sentence">可以照著寫：「課文說＿＿，AI 說＿＿，我要再追問：＿＿。」</p>
+      <div class="conflict-copy-row">
+        <button type="button" class="conflict-copy-btn" id="conflictCopy" data-copy="課文說＿＿，你查到的資料說＿＿，為什麼不一樣？請找可靠資料再確認一次，用三年級聽得懂的話解釋。">複製追問句型，去 PlayGo 追問</button>
+        <span class="copied" id="conflictCopyMsg" aria-live="polite"></span>
+      </div>
+      <p style="font-weight:800;margin:10px 0 0">追問後如果弄清楚了，就可以把查證狀態改成「已查證」；還是不確定，就誠實留著「待查證」，把追問的問題寫進 Q 欄，探究繼續！</p>
     </div>
     <ul class="tick">
       <li>用自己的話寫，不整段複製 AI 的回答。</li>
@@ -636,7 +644,7 @@ body.started #startGate{display:none}
         <div class="status-cards" id="statusCards" role="group" aria-label="選擇查證狀態">
           <button type="button" class="status-card ok" data-status="已查證" aria-pressed="false">
             <span class="check-badge" aria-hidden="true">✓</span>
-            <span class="cc-title">已查證</span><span class="cc-desc">課文找得到，或老師確認過</span>
+            <span class="cc-title">已查證</span><span class="cc-desc">課文找得到，或自己追問查證過</span>
           </button>
           <button type="button" class="status-card wait" data-status="待查證" aria-pressed="false">
             <span class="check-badge" aria-hidden="true">✓</span>
@@ -774,6 +782,7 @@ body.started #startGate{display:none}
         <li>平台與 PlayGo 之間用分頁切換，複製貼上完成提問。</li>
         <li>看不懂先追問、能複述再寫 L；譬喻幫助想像，寫回 L 換正確說法。</li>
         <li>查證狀態誠實標記：課文有寫＝已查證，只有 AI 說＝待查證。</li>
+        <li>AI 和課文說的不一樣時，學生自己用第 4 步小卡的追問句型回 PlayGo 追問探究（請 AI 再找可靠資料確認），不用等老師給答案。</li>
       </ul>
     </div>
     <div class="panel">
@@ -850,7 +859,7 @@ body.started #startGate{display:none}
       "1.「課文有寫」：課文有寫到的，請指出證據，告訴我是課文哪裡寫的（第幾段或哪一句話）。課文沒有寫到，就簡單說「課文沒有寫到這一點」，但不要停在這裡。\n"+
       "2.「課外資料補充」：課文沒寫或寫得不夠的地方，請你自己再找其他可靠資料繼續回答，不要停在「課文沒有寫」。請找政府機關、博物館、學校或教育單位、百科等可靠來源，並告訴我資料來源的名稱（是誰提供的）。\n"+
       "如果找不到可靠資料，或你不確定，就老實說「我不確定」，不要自己猜。\n"+
-      "如果課外資料和課文的說法不完全一樣，請不要直接說課文錯了，也不要只說「沒有證據」就停下來。請用三年級聽得懂的話，解釋為什麼會有差別：例如課文是把事情說得簡單一點（簡化說法），或是像地殼隆起這種變化非常非常慢，慢到一年量不出來，科學家要用很長的時間慢慢測量。最後請提醒我：可以先相信課文的重點，把不一樣的地方標記起來、選「待查證」，上課再問老師一起查證。";
+      "如果課外資料和課文的說法不完全一樣，請不要直接說課文錯了，也不要只說「沒有證據」就停下來。請用三年級聽得懂的話，解釋為什麼會有差別：例如課文是把事情說得簡單一點（簡化說法），或是像地殼隆起這種變化非常非常慢，慢到一年量不出來，科學家要用很長的時間慢慢測量。最後請提醒我：可以先相信課文的重點，把不一樣的地方標記起來、選「待查證」，然後我可以自己追問你為什麼不一樣，請你再找可靠資料確認一次，用三年級聽得懂的話解釋給我聽。";
   }
   document.querySelectorAll(".qbtn").forEach(function(b){
     b.addEventListener("click", function(){
@@ -923,6 +932,12 @@ body.started #startGate{display:none}
       copyText(c.getAttribute("data-copy"), magicMsg, "魔法句型複製好了，貼到 PlayGo 繼續追問！");
     });
   });
+  var conflictCopyBtn=document.getElementById("conflictCopy");
+  if(conflictCopyBtn){
+    conflictCopyBtn.addEventListener("click", function(){
+      copyText(conflictCopyBtn.getAttribute("data-copy"), document.getElementById("conflictCopyMsg"), "追問句型複製好了！切換到 PlayGo，把＿＿換成你的發現，貼上送出追問吧。");
+    });
+  }
 
   /* Pretty menu form + flip preview */
   /* Direct storage endpoint (form set to "anyone with the link can respond";
