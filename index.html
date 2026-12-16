@@ -446,7 +446,7 @@ body.started #startGate{display:none}
     <button type="button" class="mcard" data-copy="可以用「像……一樣」打比方嗎？請舉一個生活中的例子。"><span class="m-title">舉個例子 <span>點我複製</span></span><p>可以用「像……一樣」打比方嗎？</p></button>
     <button type="button" class="mcard" data-copy="為什麼會這樣？請一步一步慢慢說給我聽。"><span class="m-title">為什麼呢 <span>點我複製</span></span><p>為什麼會這樣？請一步一步慢慢說。</p></button>
     <button type="button" class="mcard" data-copy="還有哪些呢？請再多告訴我兩個例子。"><span class="m-title">還有哪些 <span>點我複製</span></span><p>還有哪些呢？請再多告訴我兩個。</p></button>
-    <button type="button" class="mcard" data-copy="這個答案的證據在哪裡？課文裡有寫嗎？如果課文沒有寫，請直接告訴我「課文沒有寫，需要再查證」。"><span class="m-title">證據在哪裡 <span>點我複製</span></span><p>課文裡有寫嗎？沒有寫要老實說喔。</p></button>
+    <button type="button" class="mcard" data-copy="請幫我分清楚證據：哪些是「課文有寫」的？請指出課文哪裡寫的（第幾段或哪一句話）。哪些是「課外資料補充」的？請告訴我資料來源的名稱（是誰提供的）。如果課文沒寫或寫得不夠，請你自己再找其他可靠資料（政府機關、博物館、學校或教育單位、百科等）繼續回答，不要停在「課文沒有寫」。如果找不到可靠資料，或你不確定，就老實說「我不確定」，不要自己猜。"><span class="m-title">證據在哪裡 <span>點我複製</span></span><p>分清楚課文證據和課外來源；課文沒寫，請 AI 再找可靠資料。</p>
     <button type="button" class="mcard" data-copy="請幫我抓重點：用三句話告訴我最重要的發現。"><span class="m-title">幫我抓重點 <span>點我複製</span></span><p>用三句話告訴我最重要的發現。</p></button>
   </div>
   <p class="copied" id="magicMsg" aria-live="polite" style="margin-top:10px"></p>
@@ -802,7 +802,10 @@ body.started #startGate{display:none}
     return "我是國小三年級學生，正在閱讀《拜訪火燒島》。我想探究：「"+q+"」\n"+
       (closed ? "如果我的問題只能回答「是」或「不是」，請先幫我改成用「為什麼、怎麼、有哪些」問的開放式問題，再回答改好的問題。\n" : "")+
       "請用三年級聽得懂的短句回答，一次只說一個重點。最好用譬喻法，用「像……一樣」打比方，並舉生活中的例子。遇到專有名詞，先用簡單的話說明它是什麼意思。\n"+
-      "最後請告訴我：這個答案可以從課文哪裡找到證據？如果課文沒有寫，請直接說「課文沒有寫，需要再查證」，不要自己猜。";
+      "請先看看課文有沒有寫，再這樣回答我，分清楚標示兩部分：\n"+
+      "1.「課文有寫」：課文有寫到的，請指出證據，告訴我是課文哪裡寫的（第幾段或哪一句話）。課文沒有寫到，就簡單說「課文沒有寫到這一點」，但不要停在這裡。\n"+
+      "2.「課外資料補充」：課文沒寫或寫得不夠的地方，請你自己再找其他可靠資料繼續回答，不要停在「課文沒有寫」。請找政府機關、博物館、學校或教育單位、百科等可靠來源，並告訴我資料來源的名稱（是誰提供的）。\n"+
+      "如果找不到可靠資料，或你不確定，就老實說「我不確定」，不要自己猜。";
   }
   document.querySelectorAll(".qbtn").forEach(function(b){
     b.addEventListener("click", function(){
