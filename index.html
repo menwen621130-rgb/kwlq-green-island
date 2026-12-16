@@ -538,6 +538,51 @@ body.started #startGate{display:none}
       <li>最後想一個新問題放進 Q 欄——探究還沒結束！</li>
     </ul>
   </div>
+
+  <div class="panel menu-form" style="margin-top:18px">
+    <p class="big-q" style="margin:0">現在輪到你寫了！</p>
+    <p style="margin:4px 0 0;color:var(--muted);font-weight:700">在這裡寫好的 L、查證狀態和 Q，會自動帶到第 5 步的知識翻翻卡；在第 5 步還可以再修改，兩邊會保持一樣。</p>
+
+    <div class="field">
+      <label class="field-label" for="inL4"><span class="badge-num" style="background:var(--l)">L</span>L 我學到的新知識 <span class="hint">用自己的話寫，不整段複製 AI 的回答</span></label>
+      <div class="starter-row" aria-label="句型小幫手">
+        <button type="button" class="starter-btn" data-starter="我發現，" data-target="inL4">我發現，</button>
+        <button type="button" class="starter-btn" data-starter="原來，" data-target="inL4">原來，</button>
+        <button type="button" class="starter-btn" data-starter="這是因為" data-target="inL4">這是因為</button>
+        <button type="button" class="starter-btn" data-starter="最特別的是，" data-target="inL4">最特別的是，</button>
+      </div>
+      <textarea id="inL4" placeholder="點上面的句型開頭，再接著寫。例：我發現，綠島底下的板塊一直互相擠壓，把島慢慢往上推，所以島每年長高一點點。"></textarea>
+      <p class="own-msg" id="l4Msg" aria-live="polite"></p>
+    </div>
+
+    <div class="field">
+      <div class="field-label"><span class="badge-num">✓</span>查證狀態 <span class="hint">誠實選就好</span></div>
+      <div class="status-cards" id="statusCards4" role="group" aria-label="選擇查證狀態">
+        <button type="button" class="status-card ok" data-status="已查證" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">✓</span>
+          <span class="cc-title">已查證</span><span class="cc-desc">課文找得到，或自己追問查證過</span>
+        </button>
+        <button type="button" class="status-card wait" data-status="待查證" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">✓</span>
+          <span class="cc-title">待查證</span><span class="cc-desc">只有 AI 說，還要再查一查</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="qStarter4"><span class="badge-num" style="background:var(--q)">Q</span>Q 我還想知道的問題 <span class="hint">探究還沒結束，再想一個新問題</span></label>
+      <div class="q-row">
+        <select id="qStarter4" class="big-select" aria-label="問題句型開頭">
+          <option value="為什麼">為什麼……？</option>
+          <option value="怎麼">怎麼……？</option>
+          <option value="如果">如果……，會怎樣？</option>
+          <option value="">我自己的問法</option>
+        </select>
+        <input type="text" id="inQ4" placeholder="把問題接著寫完，例：綠島會一直長高" aria-label="Q 問題內容">
+      </div>
+      <div class="live-preview" id="qPreview4"></div>
+    </div>
+  </div>
 </section>
 
 <!-- STEP 5 -->
@@ -783,6 +828,7 @@ body.started #startGate{display:none}
         <li>看不懂先追問、能複述再寫 L；譬喻幫助想像，寫回 L 換正確說法。</li>
         <li>查證狀態誠實標記：課文有寫＝已查證，只有 AI 說＝待查證。</li>
         <li>AI 和課文說的不一樣時，學生自己用第 4 步小卡的追問句型回 PlayGo 追問探究（請 AI 再找可靠資料確認），不用等老師給答案。</li>
+        <li>第 4 步先寫 L、選查證狀態、想 Q 問題，內容會自動帶到第 5 步知識卡（第 5 步仍可修改）；L 沒寫不能進第 5 步。</li>
       </ul>
     </div>
     <div class="panel">
@@ -975,12 +1021,18 @@ body.started #startGate{display:none}
     wOwnWrap:document.getElementById("wOwnWrap"),
     wOwn:document.getElementById("wOwn"),
     inL:document.getElementById("inL"),
+    inL4:document.getElementById("inL4"),
+    l4Msg:document.getElementById("l4Msg"),
     evidenceCards:document.getElementById("evidenceCards"),
     evDetail:document.getElementById("inEvidenceDetail"),
     statusCards:document.getElementById("statusCards"),
+    statusCards4:document.getElementById("statusCards4"),
     qStarter:document.getElementById("qStarter"),
+    qStarter4:document.getElementById("qStarter4"),
     inQ:document.getElementById("inQ"),
+    inQ4:document.getElementById("inQ4"),
     qPreview:document.getElementById("qPreview"),
+    qPreview4:document.getElementById("qPreview4"),
     guidePattern:document.getElementById("guidePattern"),
     guideFill:document.getElementById("guideFill"),
     guidePreview:document.getElementById("guidePreview"),
@@ -1050,6 +1102,7 @@ body.started #startGate{display:none}
       ? state.cls+" 班・"+state.seat+" 號（修改）"
       : "小偵探報到完成";
     el.qPreview.textContent=getQ()?("你的 Q 問題："+getQ()):"";
+    el.qPreview4.textContent=getQ()?("你的 Q 問題："+getQ()):"";
     el.guidePreview.textContent=getGuide()?("你的導覽一句話："+getGuide()):"";
     var list=checks(), done=list.filter(function(c){return c.ok;}).length;
     el.progressBar.style.width=(done/list.length*100)+"%";
@@ -1151,32 +1204,55 @@ body.started #startGate{display:none}
       update();
     });
   });
-  el.statusCards.querySelectorAll(".status-card").forEach(function(c){
-    c.addEventListener("click", function(){
-      state.status=c.getAttribute("data-status");
-      el.statusCards.querySelectorAll(".status-card").forEach(function(x){
-        var on=x===c; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", on?"true":"false");
+  /* Step 4 L/Q fields and step 5 card fields stay in sync both ways */
+  function setStatus(v){
+    state.status=v;
+    [el.statusCards, el.statusCards4].forEach(function(group){
+      group.querySelectorAll(".status-card").forEach(function(x){
+        var on=x.getAttribute("data-status")===v;
+        x.classList.toggle("selected", on);
+        x.setAttribute("aria-pressed", on?"true":"false");
       });
-      update();
+    });
+    update();
+  }
+  [el.statusCards, el.statusCards4].forEach(function(group){
+    group.querySelectorAll(".status-card").forEach(function(c){
+      c.addEventListener("click", function(){ setStatus(c.getAttribute("data-status")); });
     });
   });
+  function syncL(from){
+    var v=from.value;
+    el.inL.value=v;
+    el.inL4.value=v;
+    if(trim(v)){ el.inL4.classList.remove("need"); el.l4Msg.textContent=""; }
+    update();
+  }
+  el.inL.addEventListener("input", function(){ syncL(el.inL); });
+  el.inL4.addEventListener("input", function(){ syncL(el.inL4); });
+  function syncQ(){
+    update();
+  }
+  el.inQ.addEventListener("input", function(){ el.inQ4.value=el.inQ.value; syncQ(); });
+  el.inQ4.addEventListener("input", function(){ el.inQ.value=el.inQ4.value; syncQ(); });
+  el.qStarter.addEventListener("change", function(){ el.qStarter4.value=el.qStarter.value; syncQ(); });
+  el.qStarter4.addEventListener("change", function(){ el.qStarter.value=el.qStarter4.value; syncQ(); });
   document.querySelectorAll(".starter-btn").forEach(function(b){
     b.addEventListener("click", function(){
-      var t=b.getAttribute("data-starter"), ta=el.inL;
+      var t=b.getAttribute("data-starter");
+      var ta=b.getAttribute("data-target") ? document.getElementById(b.getAttribute("data-target")) : el.inL;
       var start=ta.selectionStart||0, end=ta.selectionEnd||0;
       ta.value=ta.value.slice(0,start)+t+ta.value.slice(end);
+      syncL(ta);
       ta.focus();
       var pos=start+t.length;
       try{ ta.setSelectionRange(pos,pos); }catch(e){}
-      update();
     });
   });
-  [el.wOwn, el.inL, el.evDetail, el.inQ, el.guideFill].forEach(function(input){
+  [el.wOwn, el.evDetail, el.guideFill].forEach(function(input){
     input.addEventListener("input", update);
   });
-  [el.qStarter, el.guidePattern].forEach(function(sel){
-    sel.addEventListener("change", update);
-  });
+  el.guidePattern.addEventListener("change", update);
   populateW("", "");
   update();
   var myFlip=document.getElementById("myFlip");
@@ -1266,17 +1342,19 @@ body.started #startGate{display:none}
     /* Keep the class/seat chosen on the start screen; only reset the card. */
     state.route=""; state.evidence=[]; state.status="";
     triedSubmit=false; submitted=false; sending=false;
-    el.wOwn.value=""; el.inL.value=""; el.evDetail.value="";
-    el.inQ.value=""; el.guideFill.value="";
-    el.qStarter.selectedIndex=0; el.guidePattern.selectedIndex=0;
+    el.wOwn.value=""; el.inL.value=""; el.inL4.value=""; el.evDetail.value="";
+    el.inQ.value=""; el.inQ4.value=""; el.guideFill.value="";
+    el.qStarter.selectedIndex=0; el.qStarter4.selectedIndex=0; el.guidePattern.selectedIndex=0;
     el.routeCards.querySelectorAll(".route-card").forEach(function(x){
       x.classList.remove("selected"); x.setAttribute("aria-pressed","false");
     });
     el.evidenceCards.querySelectorAll(".check-card").forEach(function(x){
       x.classList.remove("selected"); x.setAttribute("aria-pressed","false");
     });
-    el.statusCards.querySelectorAll(".status-card").forEach(function(x){
-      x.classList.remove("selected"); x.setAttribute("aria-pressed","false");
+    [el.statusCards, el.statusCards4].forEach(function(group){
+      group.querySelectorAll(".status-card").forEach(function(x){
+        x.classList.remove("selected"); x.setAttribute("aria-pressed","false");
+      });
     });
     populateW("", "");
     myFlip.classList.remove("flipped");
@@ -1404,6 +1482,13 @@ body.started #startGate{display:none}
         document.dispatchEvent(new CustomEvent("routeChosen",{detail:{route:ownRoute,q:q}}));
       }
       if(!currentPrompt) return "先選一個問題，或寫下你自己的題目，再進下一步喔！";
+    }
+    if(n===4 && !trim(el.inL4.value)){
+      el.inL4.classList.add("need");
+      el.l4Msg.textContent="先把 L 寫下來喔！點句型開頭，用自己的話寫一句就可以。";
+      el.inL4.scrollIntoView({behavior:"smooth", block:"center"});
+      setTimeout(function(){ el.inL4.focus({preventScroll:true}); }, 450);
+      return "先把 L「我學到的新知識」寫下來喔！點句型開頭，用自己的話寫一句就可以，再進下一步做知識卡。";
     }
     if(n===5 && !submitted && failBox.classList.contains("hidden")){
       return "先把知識卡填好、按「送出我的知識卡」，送出成功再去參觀博物館喔！";
