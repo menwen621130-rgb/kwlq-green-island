@@ -287,6 +287,18 @@ body.started #startGate{display:none}
   .wizard-nav .btn{font-size:19px;padding:12px 18px}
   .wizard-nav .wz-next{flex:1 1 220px}
 }
+/* teacher password gate */
+.pw-overlay{position:fixed;inset:0;z-index:60;background:rgba(7,50,56,.55);display:grid;place-items:center;padding:18px}
+.pw-overlay[hidden]{display:none}
+.pw-panel{background:var(--paper);border:3px solid var(--line);border-radius:28px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:28px 26px;text-align:center}
+.pw-panel .pw-badge{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:var(--teal-deep);display:grid;place-items:center}
+.pw-panel h2{margin:0 0 6px;font-size:28px;font-weight:900;line-height:1.3}
+.pw-panel p{margin:0;color:var(--muted);font-weight:700}
+.pw-panel input[type=password]{width:100%;min-height:62px;margin-top:18px;border:3px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:11px 15px;font-size:22px;font-weight:800;text-align:center;letter-spacing:.12em}
+.pw-panel input[type=password]:focus{outline:3px solid var(--sun);border-color:var(--orange)}
+.pw-msg{font-weight:900;color:var(--orange);min-height:1.6em;margin:12px 0 0;font-size:18px}
+.pw-btns{display:flex;gap:12px;margin-top:14px}
+.pw-btns .btn{flex:1;min-height:60px;font-size:21px;white-space:nowrap;padding:12px 10px}
 </style>
 </head>
 <body>
@@ -366,7 +378,7 @@ body.started #startGate{display:none}
     <a href="#step4" data-nav-step="4"><b>4</b>整理新發現 L・Q</a>
     <a href="#step5" data-nav-step="5"><b>5</b>製作知識翻翻卡</a>
     <a href="#step6" data-nav-step="6"><b>6</b>參觀知識博物館</a>
-    <a href="#teacher" data-nav-step="teacher"><b>師</b>教師區</a>
+    <a href="#teacher" data-nav-step="teacher" aria-label="教師區（需要密碼）"><b>師</b>教師區</a>
   </div>
 </nav>
 
@@ -843,6 +855,25 @@ body.started #startGate{display:none}
 </section>
 
 <footer>學生負責思考，系統負責美編與彙整——探究小偵探，探究愉快！</footer>
+</div>
+
+<!-- TEACHER PASSWORD GATE -->
+<div class="pw-overlay" id="pwOverlay" hidden>
+  <div class="pw-panel" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <div class="pw-badge" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5" fill="#ffffff" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.7" fill="#075e66" stroke="none"/></svg>
+    </div>
+    <h2 id="pwTitle">教師區需要密碼</h2>
+    <p>這裡是老師專用的地方，請輸入密碼才能進入。</p>
+    <form id="pwForm">
+      <input type="password" id="pwInput" placeholder="請輸入密碼" aria-label="教師區密碼" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p class="pw-msg" id="pwMsg" aria-live="polite"></p>
+      <div class="pw-btns">
+        <button type="button" class="btn btn-ghost" id="pwCancel">取消</button>
+        <button type="submit" class="btn btn-main">進入教師區</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -1515,7 +1546,77 @@ body.started #startGate{display:none}
     showPage("step"+n);
     return true;
   }
+  /* teacher password gate: unlock lasts for this page session only */
+  var teacherUnlocked=false;
+  var pwOverlay=document.getElementById("pwOverlay");
+  var pwForm=document.getElementById("pwForm");
+  var pwInput=document.getElementById("pwInput");
+  var pwMsg=document.getElementById("pwMsg");
+  var pwCancel=document.getElementById("pwCancel");
+  function openPwGate(){
+    pwMsg.textContent="";
+    pwInput.value="";
+    pwOverlay.hidden=false;
+    setTimeout(function(){ pwInput.focus(); }, 60);
+  }
+  function closePwGate(){
+    pwOverlay.hidden=true;
+    pwInput.value="";
+    pwMsg.textContent="";
+    var link=document.querySelector('[data-nav-step="teacher"]');
+    if(link) link.focus({preventScroll:true});
+  }
+  /* only the password hash ships in the page, never the password itself */
+  var PW_SHA256="9ef03a73265bde44455b27bd666bef4c2c2f63b24cf7a702c967a3de1a7d5655";
+  var PW_FALLBACK=2343769231776536;
+  function pwFallbackHash(str){
+    var h1=0xdeadbeef^7, h2=0x41c6ce57^7;
+    for(var i=0;i<str.length;i++){
+      var ch=str.charCodeAt(i);
+      h1=Math.imul(h1^ch,2654435761);
+      h2=Math.imul(h2^ch,1597334677);
+    }
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+    h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    return 4294967296*(2097151&h2)+(h1>>>0);
+  }
+  function checkPassword(value){
+    var v=value.trim().toLowerCase();
+    if(window.crypto && crypto.subtle && crypto.subtle.digest){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function(buf){
+        var hex=Array.prototype.map.call(new Uint8Array(buf), function(b){
+          return ("0"+b.toString(16)).slice(-2);
+        }).join("");
+        return hex===PW_SHA256;
+      }, function(){ return pwFallbackHash(v)===PW_FALLBACK; });
+    }
+    return Promise.resolve(pwFallbackHash(v)===PW_FALLBACK);
+  }
+  pwForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    checkPassword(pwInput.value).then(function(ok){
+      if(ok){
+        teacherUnlocked=true;
+        pwOverlay.hidden=true;
+        pwInput.value="";
+        pwMsg.textContent="";
+        goTeacher();
+      } else {
+        pwMsg.textContent="密碼好像不對喔，再試一次，或按「取消」回到探險。";
+        pwInput.value="";
+        pwInput.focus();
+      }
+    });
+  });
+  pwCancel.addEventListener("click", closePwGate);
+  pwOverlay.addEventListener("click", function(e){
+    if(e.target===pwOverlay) closePwGate();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && !pwOverlay.hidden) closePwGate();
+  });
   function goTeacher(){
+    if(!teacherUnlocked){ openPwGate(); return; }
     viewingTeacher=true;
     teacherBackBtn.textContent="← 回到第 "+currentStep+" 步";
     showPage("teacher");
